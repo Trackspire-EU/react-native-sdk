@@ -1,5 +1,5 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
-import { resolveAppIdentifier } from "./appIdentifier";
+import { resolveAppIdentifier, resolveAppVersion } from "./appInfo";
 import { getLanguage, getScreenSize, getUserAgent } from "./device";
 import { createVisitorId, isValidVisitorId } from "./ids";
 import { EventQueue, type QueuedEvent } from "./queue";
@@ -47,6 +47,8 @@ export class TrackspireClient {
   private visitorId = "";
   private userId: string | null = null;
   private isTrackingEnabled = true;
+  /** Version and build of the app, sent with `app_open` and errors; empty while unknown */
+  private appProperties: EventProperties = {};
 
   private currentScreen = "/";
   private currentTitle = "";
@@ -76,7 +78,12 @@ export class TrackspireClient {
       analyticsHost,
     };
     this.siteId = String(config.siteId).trim();
-    this.userAgent = getUserAgent(config.appVersion);
+    const { appVersion, appBuild } = resolveAppVersion(config);
+    this.appProperties = {
+      ...(appVersion !== null ? { appVersion } : {}),
+      ...(appBuild !== null ? { appBuild } : {}),
+    };
+    this.userAgent = getUserAgent(appVersion, appBuild);
     this.hostname = resolveAppIdentifier(config.appIdentifier);
     if (this.hostname === null) {
       console.error(
@@ -97,7 +104,7 @@ export class TrackspireClient {
 
     if (this.config.trackAppLifecycle) {
       this.appStateSubscription = AppState.addEventListener("change", (next) => this.onAppStateChange(next));
-      this.event("app_open", this.config.appVersion ? { appVersion: this.config.appVersion } : {});
+      this.event("app_open", this.appProperties);
     }
 
     return this.ready;
@@ -126,6 +133,7 @@ export class TrackspireClient {
   /** Reports a caught error. Uncaught ones are not collected automatically. */
   error(error: Error, properties: EventProperties = {}): void {
     void this.track("error", error.name || "Error", {
+      ...this.appProperties,
       ...properties,
       message: (error.message || "Unknown error").substring(0, MAX_ERROR_MESSAGE_LENGTH),
       stack: (error.stack ?? "").substring(0, MAX_ERROR_STACK_LENGTH),
@@ -353,7 +361,7 @@ export class TrackspireClient {
     }
 
     if (next === "active" && previous === "background") {
-      this.event("app_open", this.config?.appVersion ? { appVersion: this.config.appVersion } : {});
+      this.event("app_open", this.appProperties);
     }
   }
 

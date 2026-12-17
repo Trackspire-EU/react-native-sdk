@@ -21,13 +21,31 @@ export function resolveAppIdentifier(config: TrackspireConfig["appIdentifier"]):
     }
   }
 
-  return loadExpoApplicationId();
+  return loadExpoApplication()?.applicationId ?? null;
 }
 
-function loadExpoApplicationId(): string | null {
+/** Version and build number of the running app: the configured values, otherwise those of `expo-application` */
+export function resolveAppVersion(config: Pick<TrackspireConfig, "appVersion" | "appBuild">): {
+  appVersion: string | null;
+  appBuild: string | null;
+} {
+  const expoApplication = config.appVersion && config.appBuild ? null : loadExpoApplication();
+
+  return {
+    appVersion: config.appVersion?.trim() || expoApplication?.nativeApplicationVersion || null,
+    appBuild: config.appBuild?.trim() || expoApplication?.nativeBuildVersion || null,
+  };
+}
+
+interface ExpoApplication {
+  applicationId?: string | null;
+  nativeApplicationVersion?: string | null;
+  nativeBuildVersion?: string | null;
+}
+
+function loadExpoApplication(): ExpoApplication | null {
   try {
-    const expoApplication = require("expo-application") as { applicationId?: string | null };
-    return expoApplication.applicationId ?? null;
+    return require("expo-application") as ExpoApplication;
   } catch {
     return null;
   }

@@ -39,7 +39,9 @@ trackspire.init({
     android: "com.example.app",
   },
   storage: AsyncStorage,
+  // Optional with expo-application installed, it knows version and build of the running app
   appVersion: "1.4.0",
+  appBuild: "42",
 });
 ```
 
@@ -87,7 +89,8 @@ const tracker = createNavigationTracker(trackspire, navigationRef);
 | `siteId` | – | ID of the site in Trackspire |
 | `appIdentifier` | from `expo-application` | One identifier for both platforms or `{ ios, android }` |
 | `storage` | in memory | Persistent key-value storage, e.g. AsyncStorage |
-| `appVersion` | – | Sent with `app_open` and in the user agent |
+| `appVersion` | from `expo-application` | Sent with `app_open`, errors and in the user agent |
+| `appBuild` | from `expo-application` | Build number, sent like `appVersion` |
 | `trackAppLifecycle` | `true` | Sends `app_open` and `app_background` |
 | `maxQueueSize` | `500` | Events kept while offline, the oldest are dropped beyond it |
 | `debug` | `false` | Logs to the console |

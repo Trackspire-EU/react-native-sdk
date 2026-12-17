@@ -26,8 +26,13 @@ export interface TrackspireConfig {
    * live as long as the process, and every app start counts as a new visitor.
    */
   storage?: StorageAdapter;
-  /** Version of the app, appended to the user agent and sent with `app_open` */
+  /**
+   * Version of the app (e.g. `1.4.0`), appended to the user agent and sent with `app_open` and `error`. Left out,
+   * the SDK reads it from `expo-application` when that package is installed.
+   */
   appVersion?: string;
+  /** Build number of the app (e.g. `42`), sent like `appVersion` and read from `expo-application` the same way */
+  appBuild?: string;
   /** Sends `app_open` and `app_background` events on app state changes. Default: true */
   trackAppLifecycle?: boolean;
   /** Most events kept while offline; the oldest ones are dropped beyond it. Default: 500 */

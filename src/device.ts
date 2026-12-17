@@ -11,8 +11,9 @@ const FALLBACK_LANGUAGE = "en-US";
  * A browser-shaped user agent: the API derives OS, OS version and device type from it like for a website.
  * `Platform.Version` is the API level on Android, the release (e.g. `14`) comes from the constants.
  */
-export function getUserAgent(appVersion?: string): string {
-  const suffix = `TrackspireReactNative/${SDK_VERSION}${appVersion ? ` ${appVersion}` : ""}`;
+export function getUserAgent(appVersion: string | null, appBuild: string | null): string {
+  const app = appVersion ? ` ${appVersion}${appBuild ? ` (${appBuild})` : ""}` : "";
+  const suffix = `TrackspireReactNative/${SDK_VERSION}${app}`;
 
   if (Platform.OS === "android") {
     const release = Platform.constants.Release;
