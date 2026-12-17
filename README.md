@@ -1,0 +1,132 @@
+# Trackspire React Native SDK
+
+Analytics for React Native and Expo apps with [Trackspire](https://trackspire.eu): screen views, custom events,
+errors, user identification and app starts. Events are queued on the device and sent once the network is back,
+also after the app was closed in between.
+
+- Only `react-native` as peer dependency, no native module of its own: works in Expo Go, development builds and
+  bare React Native apps.
+- iOS and Android builds report into the same Trackspire site, even with different bundle ID and package name.
+- An anonymous install ID instead of device identifiers (no IDFA, no Android ID).
+
+## Setup in Trackspire
+
+Create a site of type **App** and enter the iOS bundle ID and/or Android package name of your app. Events from
+any other identifier are discarded.
+
+## Installation
+
+```bash
+npm install @trackspire/react-native @react-native-async-storage/async-storage
+```
+
+`@react-native-async-storage/async-storage` keeps the install ID, the user ID, the opt-out and unsent events
+across app starts. Any storage with the same `getItem`/`setItem`/`removeItem` interface works as well.
+
+## Usage
+
+Initialise the SDK once when the app starts, e.g. in the root layout:
+
+```ts
+import trackspire from "@trackspire/react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+trackspire.init({
+  analyticsHost: "https://api.trackspire.eu",
+  siteId: "42",
+  appIdentifier: {
+    ios: "com.example.app",
+    android: "com.example.app",
+  },
+  storage: AsyncStorage,
+  appVersion: "1.4.0",
+});
+```
+
+Then track what happens in the app:
+
+```ts
+trackspire.screen("/settings");
+trackspire.event("mix_saved", { bpm: 128 });
+trackspire.error(error, { context: "import" });
+trackspire.identify("user-123");
+trackspire.clearUserId();
+```
+
+### Screens with expo-router
+
+```tsx
+import { usePathname } from "expo-router";
+import trackspire, { useScreenTracking } from "@trackspire/react-native";
+
+export default function RootLayout() {
+  useScreenTracking(trackspire, usePathname());
+  // ...
+}
+```
+
+### Screens with React Navigation
+
+```tsx
+import { NavigationContainer, createNavigationContainerRef } from "@react-navigation/native";
+import trackspire, { createNavigationTracker } from "@trackspire/react-native";
+
+const navigationRef = createNavigationContainerRef();
+const tracker = createNavigationTracker(trackspire, navigationRef);
+
+<NavigationContainer ref={navigationRef} onReady={tracker.onReady} onStateChange={tracker.onStateChange}>
+  {/* ... */}
+</NavigationContainer>;
+```
+
+## Configuration
+
+| Option | Default | |
+|---|---|---|
+| `analyticsHost` | – | Address of the Trackspire API |
+| `siteId` | – | ID of the site in Trackspire |
+| `appIdentifier` | from `expo-application` | One identifier for both platforms or `{ ios, android }` |
+| `storage` | in memory | Persistent key-value storage, e.g. AsyncStorage |
+| `appVersion` | – | Sent with `app_open` and in the user agent |
+| `trackAppLifecycle` | `true` | Sends `app_open` and `app_background` |
+| `maxQueueSize` | `500` | Events kept while offline, the oldest are dropped beyond it |
+| `debug` | `false` | Logs to the console |
+
+Without `appIdentifier` the SDK reads the identifier of the running build from `expo-application` if it is
+installed. In Expo Go that is the identifier of Expo Go itself, so pass `appIdentifier` explicitly there.
+
+## Privacy and opt-out
+
+The install ID is stored on the device, so depending on your jurisdiction you may need the user's consent
+before calling `init`. Let users opt out at any time; the choice is kept:
+
+```ts
+trackspire.setEnabled(false); // stops tracking and drops unsent events
+trackspire.setEnabled(true);
+```
+
+Update your privacy policy, the App Store privacy labels and the Google Play data safety form accordingly.
+
+## API
+
+| Method | |
+|---|---|
+| `init(config)` | Starts the SDK, resolves once the stored state is loaded |
+| `screen(name, { title? })` | Screen view; the same screen twice in a row counts once |
+| `event(name, properties?)` | Custom event, properties are strings, numbers, booleans or `null` |
+| `error(error, properties?)` | Caught error with message and stack |
+| `identify(userId)` / `clearUserId()` / `getUserId()` | Links the install to a user of your app |
+| `getVisitorId()` | The anonymous install ID |
+| `setEnabled(enabled)` / `isEnabled()` | Opt-out and opt-in |
+| `flush()` | Sends queued events now |
+| `cleanup()` | Stops listeners and timers, queued events stay stored |
+
+## Limitations
+
+- Events are stored with the time they reach the server; events sent after a long offline period appear at that
+  time.
+- Uncaught errors are not collected automatically; report them with `error()`.
+
+## License
+
+MIT

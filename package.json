@@ -1,0 +1,62 @@
+{
+  "name": "@trackspire/react-native",
+  "version": "0.1.0",
+  "description": "Trackspire SDK for React Native and Expo apps",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "react-native": "dist/index.mjs",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "trackspire",
+    "analytics",
+    "sdk",
+    "react-native",
+    "expo",
+    "mobile",
+    "typescript"
+  ],
+  "author": "Trackspire",
+  "license": "MIT",
+  "peerDependencies": {
+    "expo-application": "*",
+    "react": ">=18.0.0",
+    "react-native": ">=0.72.0"
+  },
+  "peerDependenciesMeta": {
+    "expo-application": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "react-native": "^0.80.0",
+    "tsup": "^8.5.0",
+    "typescript": "^5.8.3"
+  }
+}
