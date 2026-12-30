@@ -1,7 +1,6 @@
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { resolveAppIdentifier, resolveAppVersion } from "./appInfo";
 import { getLanguage, getScreenSize, getUserAgent } from "./device";
-import { createVisitorId, isValidVisitorId } from "./ids";
 import { EventQueue, type QueuedEvent } from "./queue";
 import { createMemoryStorage, SdkStorage } from "./storage";
 import type { EventProperties, EventType, TrackPayload, TrackspireConfig } from "./types";
@@ -44,7 +43,6 @@ export class TrackspireClient {
   private siteId = "";
   private hostname: string | null = null;
   private userAgent = "";
-  private visitorId = "";
   private userId: string | null = null;
   private isTrackingEnabled = true;
   /** Version and build of the app, sent with `app_open` and errors; empty while unknown */
@@ -167,10 +165,6 @@ export class TrackspireClient {
     return this.userId;
   }
 
-  getVisitorId(): string | null {
-    return this.visitorId === "" ? null : this.visitorId;
-  }
-
   /** Opt-out and opt-in; the choice is kept. Turning tracking off drops the events not sent yet. */
   setEnabled(isEnabled: boolean): void {
     void this.runWhenReady(async () => {
@@ -213,11 +207,10 @@ export class TrackspireClient {
   private async restoreState(): Promise<void> {
     if (this.storage === null || this.queue === null) return;
 
-    const storedVisitorId = await this.storage.get("visitor-id");
-    this.visitorId = isValidVisitorId(storedVisitorId) ? storedVisitorId : createVisitorId();
-    if (storedVisitorId !== this.visitorId) {
-      await this.storage.set("visitor-id", this.visitorId);
-    }
+    // Earlier versions kept an install ID on the device. Storing an identifier on the user's device needs consent in
+    // the EU (Art. 5(3) ePrivacy Directive, § 25 TDDDG), so the SDK no longer does that and only clears what an earlier
+    // version left behind. The server tells users apart instead, from a hash of IP address and user agent.
+    await this.storage.remove("visitor-id");
 
     this.userId = await this.storage.get("user-id");
     this.isTrackingEnabled = (await this.storage.get("disabled")) !== "1";
@@ -225,7 +218,7 @@ export class TrackspireClient {
     if (!this.isTrackingEnabled) {
       await this.queue.clear();
     }
-    this.log(`Ready, visitor ${this.visitorId}, ${this.queue.size} queued events`);
+    this.log(`Ready, ${this.queue.size} queued events`);
   }
 
   private async runWhenReady(task: () => Promise<void>): Promise<void> {
@@ -251,7 +244,6 @@ export class TrackspireClient {
       const payload: TrackPayload = {
         type,
         siteId: this.siteId,
-        visitorId: this.visitorId,
         hostname: this.hostname,
         pathname: screen,
         querystring: "",
@@ -320,7 +312,7 @@ export class TrackspireClient {
     try {
       await this.post(
         "/identify",
-        { siteId: this.siteId, visitorId: this.visitorId, userId, isNewIdentified: true },
+        { siteId: this.siteId, userId, isNewIdentified: true },
         this.userAgent,
       );
     } catch (error) {

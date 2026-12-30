@@ -7,7 +7,7 @@ also after the app was closed in between.
 - Only `react-native` as peer dependency, no native module of its own: works in Expo Go, development builds and
   bare React Native apps.
 - iOS and Android builds report into the same Trackspire site, even with different bundle ID and package name.
-- An anonymous install ID instead of device identifiers (no IDFA, no Android ID).
+- No device identifiers and no install ID: no IDFA, no Android ID, nothing that identifies the device is stored.
 
 ## Setup in Trackspire
 
@@ -20,7 +20,7 @@ any other identifier are discarded.
 npm install @trackspire/react-native @react-native-async-storage/async-storage
 ```
 
-`@react-native-async-storage/async-storage` keeps the install ID, the user ID, the opt-out and unsent events
+`@react-native-async-storage/async-storage` keeps the user ID, the opt-out and unsent events
 across app starts. Any storage with the same `getItem`/`setItem`/`removeItem` interface works as well.
 
 ## Usage
@@ -100,8 +100,14 @@ installed. In Expo Go that is the identifier of Expo Go itself, so pass `appIden
 
 ## Privacy and opt-out
 
-The install ID is stored on the device, so depending on your jurisdiction you may need the user's consent
-before calling `init`. Let users opt out at any time; the choice is kept:
+The SDK stores no install or device ID. The server tells users apart by a hash of IP address and user agent; with
+"Salt User IDs" on (the default for new sites) that hash changes every day, so a user counts once per day and is not
+recognised across days. Because many phones share an IP address on mobile networks and all installs of the same app
+version send the same user agent, user counts in apps are less exact than on the web. An install ID that an earlier
+SDK version stored is removed on the next `init`.
+
+The storage only keeps the opt-out choice, unsent events and, after `identify()`, the user ID you pass, so call
+`identify()` only where you have a legal basis for that. Let users opt out at any time; the choice is kept:
 
 ```ts
 trackspire.setEnabled(false); // stops tracking and drops unsent events
@@ -119,7 +125,6 @@ Update your privacy policy, the App Store privacy labels and the Google Play dat
 | `event(name, properties?)` | Custom event, properties are strings, numbers, booleans or `null` |
 | `error(error, properties?)` | Caught error with message and stack |
 | `identify(userId)` / `clearUserId()` / `getUserId()` | Links the install to a user of your app |
-| `getVisitorId()` | The anonymous install ID |
 | `setEnabled(enabled)` / `isEnabled()` | Opt-out and opt-in |
 | `flush()` | Sends queued events now |
 | `cleanup()` | Stops listeners and timers, queued events stay stored |
