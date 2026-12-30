@@ -22,8 +22,8 @@ export interface TrackspireConfig {
    */
   appIdentifier?: string | PlatformAppIdentifiers;
   /**
-   * Keeps the visitor ID, the user ID, the opt-out and unsent events across app starts. Without it they only
-   * live as long as the process, and every app start counts as a new visitor.
+   * Keeps the user ID, the opt-out and unsent events across app starts. Without it they only live as long as the
+   * process.
    */
   storage?: StorageAdapter;
   /**
@@ -51,7 +51,6 @@ export type EventType = "pageview" | "custom_event" | "error";
 export interface TrackPayload {
   type: EventType;
   siteId: string;
-  visitorId: string;
   hostname: string;
   pathname: string;
   querystring: string;
