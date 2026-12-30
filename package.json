@@ -46,6 +46,14 @@
   ],
   "author": "Trackspire",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trackspire/react-native-sdk.git"
+  },
+  "homepage": "https://github.com/trackspire/react-native-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/trackspire/react-native-sdk/issues"
+  },
   "peerDependencies": {
     "expo-application": "*",
     "react": ">=18.0.0",
