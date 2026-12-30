@@ -1,6 +1,6 @@
 {
   "name": "@trackspire/react-native",
-  "version": "0.2.1",
+  "version": "0.3.1",
   "description": "Trackspire SDK for React Native and Expo apps",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -46,6 +46,14 @@
   ],
   "author": "Trackspire",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trackspire/react-native-sdk.git"
+  },
+  "homepage": "https://github.com/trackspire/react-native-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/trackspire/react-native-sdk/issues"
+  },
   "peerDependencies": {
     "expo-application": "*",
     "react": ">=18.0.0",
